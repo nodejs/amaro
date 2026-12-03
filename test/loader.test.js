@@ -25,7 +25,7 @@ test("should not work with enums", async (t) => {
 	match(result.stderr, /UnsupportedSyntaxError/);
 	match(
 		result.stderr,
-		/This syntax is not allowed when `erasableSyntaxOnly` is enabled/,
+		/TypeScript enum declarations are not supported in type stripping/,
 	);
 	strictEqual(result.code, 1);
 });
