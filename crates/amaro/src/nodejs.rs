@@ -13,7 +13,7 @@ use swc_ecma_ast::{
 use swc_ecma_parser::{
     error::{Error as ParseError, SyntaxError},
     lexer::Lexer,
-    unstable::{Token, TokenAndSpan},
+    unstable::{Capturing, Token, TokenAndSpan},
     EsSyntax, Parser, StringInput, Syntax, TsSyntax,
 };
 use swc_ecma_visit::{Visit, VisitWith};
@@ -805,13 +805,7 @@ fn parse_program_result_with_syntax(code: &str, syntax: Syntax) -> ParseOutcome 
     let cm = Lrc::new(SourceMap::default());
     let fm = cm.new_source_file(FileName::Anon.into(), code.to_string());
     let comments = SingleThreadedComments::default();
-    let lexer = Lexer::new(
-        syntax,
-        EsVersion::latest(),
-        StringInput::from(&*fm),
-        Some(&comments),
-    );
-    let mut parser = Parser::new_from(lexer);
+    let mut parser = new_parser(syntax, StringInput::from(&*fm), &comments);
 
     match parser.parse_program() {
         Ok(..) => {
@@ -830,6 +824,26 @@ fn parse_program_result_with_syntax(code: &str, syntax: Syntax) -> ParseOutcome 
     }
 }
 
+/// Creates a parser for the Node.js helpers.
+///
+/// `tokenize` needs the tokens that the parser reads, so it wraps the lexer in
+/// `Capturing`. Every other helper uses the same parser type, so the
+/// WebAssembly module contains one copy of the generic parser code, not two.
+/// The helpers parse short REPL inputs, so the captured tokens use little
+/// memory.
+fn new_parser<'a>(
+    syntax: Syntax,
+    input: StringInput<'a>,
+    comments: &'a SingleThreadedComments,
+) -> Parser<Capturing<Lexer<'a>>> {
+    Parser::new_from(Capturing::new(Lexer::new(
+        syntax,
+        EsVersion::latest(),
+        input,
+        Some(comments),
+    )))
+}
+
 fn parse_module(code: &str) -> Option<Module> {
     parse_module_with_syntax(code, Syntax::Es(es_syntax()))
         .or_else(|| parse_module_with_syntax(code, Syntax::Typescript(ts_syntax())))
@@ -839,13 +853,7 @@ fn parse_module_with_syntax(code: &str, syntax: Syntax) -> Option<Module> {
     let cm = Lrc::new(SourceMap::default());
     let fm = cm.new_source_file(FileName::Anon.into(), code.to_string());
     let comments = SingleThreadedComments::default();
-    let lexer = Lexer::new(
-        syntax,
-        EsVersion::latest(),
-        StringInput::from(&*fm),
-        Some(&comments),
-    );
-    let mut parser = Parser::new_from(lexer);
+    let mut parser = new_parser(syntax, StringInput::from(&*fm), &comments);
     let module = parser.parse_module().ok()?;
 
     if parser.take_errors().is_empty() {
