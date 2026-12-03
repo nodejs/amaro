@@ -1,12 +1,8 @@
 use serde::Serialize;
 use swc_common::{comments::SingleThreadedComments, BytePos, Spanned};
-use swc_ecma_ast::EsVersion;
-use swc_ecma_parser::{
-    unstable::{Capturing, Token as ParserToken},
-    Lexer, Parser, StringInput, Syntax,
-};
+use swc_ecma_parser::{unstable::Token as ParserToken, StringInput, Syntax};
 
-use super::{es_syntax, position::SourcePosition, span_range};
+use super::{es_syntax, new_parser, position::SourcePosition, span_range};
 
 /// The compact token categories consumed by Node's REPL highlighter.
 #[derive(Clone, Copy, Debug, Serialize)]
@@ -37,13 +33,11 @@ pub struct Token {
 /// these from division operators and ordinary closing braces.
 pub fn tokenize(code: &str) -> Vec<Token> {
     let comments = SingleThreadedComments::default();
-    let lexer = Capturing::new(Lexer::new(
+    let mut parser = new_parser(
         Syntax::Es(es_syntax()),
-        EsVersion::latest(),
         StringInput::new(code, BytePos(1), BytePos(code.len() as u32 + 1)),
-        Some(&comments),
-    ));
-    let mut parser = Parser::new_from(lexer);
+        &comments,
+    );
     let result = parser.parse_program();
     let end_of_prefix = result
         .err()
