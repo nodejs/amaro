@@ -47,5 +47,17 @@ strip         = "symbols"
 codegen-units = 1
 panic         = "abort"
 
+# wasm-opt makes the module smaller. Its feature flags must match the features
+# that rustc enables for wasm32-unknown-unknown (see
+# `rustc --print cfg --target wasm32-unknown-unknown`), or wasm-opt rejects
+# the module.
 [package.metadata.wasm-pack.profile.release]
-wasm-opt = false
+wasm-opt = [
+  "-Oz",
+  "--enable-bulk-memory",
+  "--enable-multivalue",
+  "--enable-mutable-globals",
+  "--enable-nontrapping-float-to-int",
+  "--enable-reference-types",
+  "--enable-sign-ext",
+]
