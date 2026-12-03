@@ -33,12 +33,16 @@ impl ErrorCode {
     }
 }
 
+/// The error of [`operate`]. The diagnostics are in the [`Handler`].
+#[derive(Debug)]
+pub struct Reported;
+
 pub fn operate(
     cm: &Lrc<SourceMap>,
     handler: &Handler,
     mut input: String,
     options: Options,
-) -> anyhow::Result<TransformOutput> {
+) -> Result<TransformOutput, Reported> {
     // `SourceMap::new_source_file` removes a leading BOM, so diagnostic
     // offsets are only valid for text without it. A BOM before a hashbang
     // also makes the output invalid JavaScript. `swc_ts_fast_strip` removed
@@ -182,7 +186,7 @@ fn report(
     input: &str,
     options: &Options,
     mut diagnostics: Vec<(ErrorCode, Diagnostic)>,
-) -> anyhow::Result<()> {
+) -> Result<(), Reported> {
     if diagnostics.is_empty() {
         return Ok(());
     }
@@ -224,7 +228,7 @@ fn report(
             .code(DiagnosticId::Error(code.as_str().into()))
             .emit();
     }
-    anyhow::bail!("TypeScript processing failed")
+    Err(Reported)
 }
 
 /// Returns `false` only when `input` cannot contain an identifier-named

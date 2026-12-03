@@ -4,7 +4,6 @@ use std::{
     sync::{Arc, Mutex},
 };
 
-use anyhow::Error;
 use error_reporter::SwcReportHandler;
 use js_sys::Uint8Array;
 use miette::{GraphicalTheme, LabeledSpan, ThemeCharacters, ThemeStyles};
@@ -164,7 +163,7 @@ struct JsonErrorWriter {
 
 fn try_with_json_handler<F, Ret>(cm: Lrc<SourceMap>, op: F) -> Result<Ret, Vec<JsonDiagnostic>>
 where
-    F: FnOnce(&Handler) -> Result<Ret, Error>,
+    F: FnOnce(&Handler) -> Result<Ret, strip::Reported>,
 {
     let wr = JsonErrorWriter {
         errors: Default::default(),
