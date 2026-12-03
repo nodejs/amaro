@@ -287,6 +287,18 @@ test("should throw on type-only import-equals declarations", (t) => {
 	}
 });
 
+test("should name the unsupported construct in the error message", (t) => {
+	assert.throws(() => transformSync("enum E { A }"), {
+		code: "UnsupportedSyntax",
+		message: "TypeScript enum declarations are not supported in type stripping",
+	});
+	assert.throws(() => transformSync("<number>value;"), {
+		code: "UnsupportedSyntax",
+		message:
+			"TypeScript angle-bracket type assertions are not supported in type stripping. Use `expr as T` instead.",
+	});
+});
+
 test("should perform type stripping on nested generics", (t) => {
 	const { code } = transformSync(
 		"const promiseWrapper = new Wrapper<<T>(x: T) => Promise<T>>(Promise.resolve.bind(Promise));",
