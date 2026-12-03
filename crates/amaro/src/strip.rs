@@ -11,7 +11,9 @@ use swc_next_ecma_ast::{
     Ast, Decorator, GetSpan, TsModuleDeclaration, TsModuleDeclarationKind, Visit, VisitWith,
 };
 use swc_next_ecma_parser::{NoTokenParserConfig, Parser};
-use swc_next_type_strip::{strip_types, Diagnostic, Lang, Options as StripOptions, SourceType};
+use swc_next_type_strip::{
+    strip_types, Diagnostic, Lang, Options as StripOptions, SourceType, UnsupportedSyntax,
+};
 
 const BOM: char = '\u{feff}';
 
@@ -27,16 +29,6 @@ impl ErrorCode {
         match self {
             Self::InvalidSyntax => "InvalidSyntax",
             Self::UnsupportedSyntax => "UnsupportedSyntax",
-        }
-    }
-
-    /// Classifies a `strip_types` diagnostic. Only the `erasableSyntaxOnly`
-    /// diagnostic reports valid TypeScript that needs code generation.
-    fn of_strip_diagnostic(diagnostic: &Diagnostic<'_>) -> Self {
-        if diagnostic.message.contains("erasableSyntaxOnly") {
-            Self::UnsupportedSyntax
-        } else {
-            Self::InvalidSyntax
         }
     }
 }
@@ -68,10 +60,11 @@ pub fn operate(
         },
     };
     let output = strip_types(&input, strip_options);
+    let unsupported = output.unsupported_syntax;
     let mut diagnostics: Vec<_> = output
         .diagnostics
         .into_iter()
-        .map(|diagnostic| (ErrorCode::of_strip_diagnostic(&diagnostic), diagnostic))
+        .map(|diagnostic| classify(diagnostic, unsupported))
         .collect();
 
     validate(
@@ -88,12 +81,31 @@ pub fn operate(
     })
 }
 
+/// Gives a `strip_types` diagnostic its Amaro error code.
+///
+/// Only the diagnostic for non-erasable syntax reports valid TypeScript that
+/// needs code generation. All other diagnostics are parser errors.
+fn classify(
+    diagnostic: Diagnostic,
+    unsupported: Option<UnsupportedSyntax>,
+) -> (ErrorCode, Diagnostic) {
+    let is_unsupported = unsupported.is_some_and(|unsupported| {
+        unsupported.span == diagnostic.span && diagnostic.message == unsupported.kind.message()
+    });
+    let code = if is_unsupported {
+        ErrorCode::UnsupportedSyntax
+    } else {
+        ErrorCode::InvalidSyntax
+    };
+    (code, diagnostic)
+}
+
 fn validate(
     input: &str,
     stripped: &str,
     options: &Options,
     strip_options: StripOptions,
-    diagnostics: &mut Vec<(ErrorCode, Diagnostic<'static>)>,
+    diagnostics: &mut Vec<(ErrorCode, Diagnostic)>,
 ) {
     // Keep Amaro's restriction on the deprecated identifier-named `module`
     // declaration. String-named ambient modules remain supported.
@@ -165,7 +177,7 @@ fn report(
     handler: &Handler,
     input: &str,
     options: &Options,
-    mut diagnostics: Vec<(ErrorCode, Diagnostic<'_>)>,
+    mut diagnostics: Vec<(ErrorCode, Diagnostic)>,
 ) -> anyhow::Result<()> {
     if diagnostics.is_empty() {
         return Ok(());
@@ -467,14 +479,66 @@ mod tests {
         let errors = strip("enum Value { A }", Options::default()).err().unwrap();
         assert_eq!(errors[0].code.as_deref(), Some("UnsupportedSyntax"));
         assert_eq!(errors[0].start_line, Some(1));
-        assert!(
-            errors[0].message.starts_with("This syntax is not allowed"),
-            "{}",
-            errors[0].message
+        assert_eq!(
+            errors[0].message,
+            "TypeScript enum declarations are not supported in type stripping"
         );
 
         let errors = strip("const value;", Options::default()).err().unwrap();
         assert_eq!(errors[0].code.as_deref(), Some("InvalidSyntax"));
+    }
+
+    #[test]
+    fn classifies_unsupported_syntax() {
+        for (source, message) in [
+            ("enum Value { A }", "TypeScript enum declarations"),
+            (
+                "namespace N { let x; }",
+                "TypeScript namespace declarations",
+            ),
+            // An error inside a namespace keeps its own kind.
+            (
+                "namespace N { const enum E { A } }",
+                "TypeScript enum declarations",
+            ),
+            (
+                "import fs = require('fs');",
+                "TypeScript `import =` declarations",
+            ),
+            (
+                "import type T = require('t');",
+                "TypeScript `import =` declarations",
+            ),
+            ("export = value;", "TypeScript `export =` assignments"),
+            (
+                "class C { constructor(public x: number) {} }",
+                "TypeScript parameter properties",
+            ),
+            ("<number>value;", "TypeScript angle-bracket type assertions"),
+        ] {
+            let errors = strip(source, Options::default()).err().unwrap();
+            assert_eq!(errors.len(), 1, "{source:?}");
+            assert_eq!(
+                errors[0].code.as_deref(),
+                Some("UnsupportedSyntax"),
+                "{source:?}"
+            );
+            assert!(
+                errors[0].message.starts_with(message),
+                "{source:?}: {}",
+                errors[0].message
+            );
+        }
+
+        // Other `strip_types` errors are invalid syntax.
+        for source in ["'use strict' as any;", "let x = ;"] {
+            let errors = strip(source, Options::default()).err().unwrap();
+            assert_eq!(
+                errors[0].code.as_deref(),
+                Some("InvalidSyntax"),
+                "{source:?}"
+            );
+        }
     }
 
     #[test]
