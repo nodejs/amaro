@@ -967,8 +967,7 @@ dependencies = [
 [[package]]
 name = "swc_next_allocator"
 version = "0.9.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "858450f5438becb6a377d1cf3c6293158ff17e6a0072cf2b5eb2ce6e720479eb"
+source = "git+https://github.com/swc-project/swc-next?rev=40b37e68a6d681b3a6f9373b50ed21090542a837#40b37e68a6d681b3a6f9373b50ed21090542a837"
 dependencies = [
  "allocator-api2",
  "bumpalo",
@@ -980,8 +979,7 @@ dependencies = [
 [[package]]
 name = "swc_next_ast_macros"
 version = "0.9.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a8c425e31437d35c9508719b78bd75025326f71c04ab89a13fb44793dacbfd4f"
+source = "git+https://github.com/swc-project/swc-next?rev=40b37e68a6d681b3a6f9373b50ed21090542a837#40b37e68a6d681b3a6f9373b50ed21090542a837"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -991,10 +989,10 @@ dependencies = [
 [[package]]
 name = "swc_next_ecma_ast"
 version = "0.9.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6b68f03ec76309fe97858877c50ada19cc0f842eb6ecf5e5adc3f85240d0831c"
+source = "git+https://github.com/swc-project/swc-next?rev=40b37e68a6d681b3a6f9373b50ed21090542a837#40b37e68a6d681b3a6f9373b50ed21090542a837"
 dependencies = [
  "cow-utils",
+ "memchr",
  "num-bigint 0.5.1",
  "swc_next_allocator",
  "swc_next_ast_macros",
@@ -1004,8 +1002,7 @@ dependencies = [
 [[package]]
 name = "swc_next_ecma_parser"
 version = "0.9.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "17dea08ef5259529ddb60e18502d369db16e41f8a2c392e15b8cca7c4d9d3d5d"
+source = "git+https://github.com/swc-project/swc-next?rev=40b37e68a6d681b3a6f9373b50ed21090542a837#40b37e68a6d681b3a6f9373b50ed21090542a837"
 dependencies = [
  "bitflags",
  "indexmap",
@@ -1020,14 +1017,12 @@ dependencies = [
 [[package]]
 name = "swc_next_simd"
 version = "0.9.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e84db3cb657bd7b142a482c4e22793791dd38cd6c73bbf6c1738c63fb62ce354"
+source = "git+https://github.com/swc-project/swc-next?rev=40b37e68a6d681b3a6f9373b50ed21090542a837#40b37e68a6d681b3a6f9373b50ed21090542a837"
 
 [[package]]
 name = "swc_next_type_strip"
 version = "0.9.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "409dee7c239319227dfc1d5d4f717545ef9434afc5b1418d4f7d76b1c5560d6e"
+source = "git+https://github.com/swc-project/swc-next?rev=40b37e68a6d681b3a6f9373b50ed21090542a837#40b37e68a6d681b3a6f9373b50ed21090542a837"
 dependencies = [
  "swc_next_allocator",
  "swc_next_ecma_ast",
