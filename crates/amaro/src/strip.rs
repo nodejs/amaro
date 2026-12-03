@@ -86,18 +86,22 @@ pub fn operate(
 /// Only the diagnostic for non-erasable syntax reports valid TypeScript that
 /// needs code generation. All other diagnostics are parser errors.
 fn classify(
-    diagnostic: Diagnostic,
+    mut diagnostic: Diagnostic,
     unsupported: Option<UnsupportedSyntax>,
 ) -> (ErrorCode, Diagnostic) {
     let is_unsupported = unsupported.is_some_and(|unsupported| {
         unsupported.span == diagnostic.span && diagnostic.message == unsupported.kind.message()
     });
-    let code = if is_unsupported {
-        ErrorCode::UnsupportedSyntax
-    } else {
-        ErrorCode::InvalidSyntax
-    };
-    (code, diagnostic)
+    if !is_unsupported {
+        return (ErrorCode::InvalidSyntax, diagnostic);
+    }
+    // Amaro reports only the message, so add the fix, for example
+    // ``Use `expr as T` instead.``, to it, as for the deprecated `module`
+    // keyword. Parser help text refers to the snippet, so it is not added.
+    if let Some(help) = diagnostic.help.take() {
+        diagnostic.message = format!("{}. {help}", diagnostic.message).into();
+    }
+    (ErrorCode::UnsupportedSyntax, diagnostic)
 }
 
 fn validate(
@@ -529,6 +533,14 @@ mod tests {
                 errors[0].message
             );
         }
+
+        // The help text of a type assertion is added to the message.
+        let errors = strip("<number>value;", Options::default()).err().unwrap();
+        assert_eq!(
+            errors[0].message,
+            "TypeScript angle-bracket type assertions are not supported in type stripping. Use \
+             `expr as T` instead."
+        );
 
         // Other `strip_types` errors are invalid syntax.
         for source in ["'use strict' as any;", "let x = ;"] {
