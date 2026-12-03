@@ -52,6 +52,7 @@ jobs:
         node:
           - 22
           - 24
+          - 26
         platform:
           - ubuntu-latest
           - macos-latest
