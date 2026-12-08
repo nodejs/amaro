@@ -70,24 +70,22 @@ pub fn operate(
     // additional syntax checks.
     let allocator = Allocator::default();
     let parsed = Parser::init(&allocator, &input, parser_options, NoTokenParserConfig).parse();
-    if !parsed.diagnostics.is_empty() {
-        let diagnostics = parsed
-            .diagnostics
-            .into_iter()
-            .map(|diagnostic| (ErrorCode::InvalidSyntax, diagnostic))
-            .collect();
-        report(cm, handler, &input, &options, diagnostics)?;
-    }
-
     let output = strip_types(&parsed.ast);
+
     let mut diagnostics = Vec::new();
     if let Some(unsupported) = output.unsupported_syntax {
         diagnostics.push(classify(unsupported));
     }
-
-    // SAFETY: All handles come from this AST, which is never mutated.
-    let ast = unsafe { parsed.ast.ast() };
-    validate(ast, &options, &mut diagnostics);
+    if parsed.diagnostics.is_empty() {
+        // SAFETY: All handles come from this AST, which is never mutated.
+        let ast = unsafe { parsed.ast.ast() };
+        validate(ast, &options, &mut diagnostics);
+    } else {
+        let parsed_diagnostics = parsed.diagnostics.into_iter();
+        let parsed_diagnostics =
+            parsed_diagnostics.map(|diagnostic| (ErrorCode::InvalidSyntax, diagnostic));
+        diagnostics.extend(parsed_diagnostics);
+    }
     report(cm, handler, &input, &options, diagnostics)?;
 
     Ok(TransformOutput {
@@ -401,6 +399,16 @@ mod tests {
         assert_eq!(errors[0].code.as_deref(), Some("InvalidSyntax"));
         assert_eq!(errors[0].start_line, Some(1));
         assert_eq!(errors[1].code.as_deref(), Some("UnsupportedSyntax"));
+
+        // Recoverable parse errors must not hide an earlier unsupported-syntax diagnostic.
+        let errors = strip("enum E { A }\nconst x;", Options::default())
+            .err()
+            .unwrap();
+        assert_eq!(errors.len(), 2);
+        assert_eq!(errors[0].code.as_deref(), Some("UnsupportedSyntax"));
+        assert_eq!(errors[0].start_line, Some(1));
+        assert_eq!(errors[1].code.as_deref(), Some("InvalidSyntax"));
+        assert_eq!(errors[1].start_line, Some(2));
     }
 
     #[test]
