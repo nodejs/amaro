@@ -1,5 +1,61 @@
 # Changelog
 
+## [2.0.0](https://github.com/nodejs/amaro/compare/v1.3.0...v2.0.0) (2026-12-11)
+
+
+### ⚠ BREAKING CHANGES
+
+* remove TypeScript transform mode
+
+### Features
+
+* add the fix to the angle-bracket type assertion error ([2a78e61](https://github.com/nodejs/amaro/commit/2a78e61bb3dae9fc673260f91d6c26fb9a52a9d0))
+* remove TypeScript transform mode ([5fbc12b](https://github.com/nodejs/amaro/commit/5fbc12b4ff96e2d62931ebcfae6ae320cc6231e0))
+* use SWC Next for TypeScript stripping and transformation ([81d853f](https://github.com/nodejs/amaro/commit/81d853f99b3ab097750762899d1dc8a7d00e672c))
+
+
+### Bug Fixes
+
+* drop the redundant SyntaxError prefix from strip messages ([5c42ff5](https://github.com/nodejs/amaro/commit/5c42ff5e9adc56bf99b64c9113e423bde4d70a4f))
+* handle a leading BOM and report errors in source order ([0c93886](https://github.com/nodejs/amaro/commit/0c93886ff7a5366e0a09af7d0b7c171771ec0fdc))
+* honor the decorators parser option ([702fceb](https://github.com/nodejs/amaro/commit/702fcebdf2e48817ed1b7929ee894a9e9a7fd9eb))
+* keep diagnostic positions after a second leading BOM ([45a414f](https://github.com/nodejs/amaro/commit/45a414f912d1be074cb83484c71e42bc67a7991c))
+* preserve unsupported syntax diagnostics before recoverable parse errors ([305c0f7](https://github.com/nodejs/amaro/commit/305c0f7d6043108ac832208e9e80a73094866a59))
+
+
+### Core
+
+* document that type-only import-equals declarations are rejected ([f8cf8bb](https://github.com/nodejs/amaro/commit/f8cf8bb5d346032e9a2828612cacf0006574d134))
+* note that `import =` in ambient declarations is erased ([b0df777](https://github.com/nodejs/amaro/commit/b0df777762b6e80e6877fc1376b45e8e255dec14))
+* replace anyhow with a marker error type ([ced64b0](https://github.com/nodejs/amaro/commit/ced64b009a7c54e4874394ee74f0739f7842a48c))
+* reuse parsed AST for type stripping and validation ([f05ce16](https://github.com/nodejs/amaro/commit/f05ce16748aff80f15f9fa9996bc5427662d6e0b))
+* run wasm-opt -Oz on the WebAssembly module ([6cf8c16](https://github.com/nodejs/amaro/commit/6cf8c167297bf68587f2ed65ebfc6d85d536ebbf))
+* scan only erased text for deprecated `module` declarations ([96046d1](https://github.com/nodejs/amaro/commit/96046d13e7e55fc757447a542382956618b0e95e))
+* share one SWC parser instance across the Node.js helpers ([3983ec4](https://github.com/nodejs/amaro/commit/3983ec48805eb946a3f32e66800d38722e63454c))
+* skip the deprecated `module` parse when no declaration exists ([2ea0581](https://github.com/nodejs/amaro/commit/2ea0581daf2b837464ce7d1053d87a27ed564ff4))
+* start with 16 MiB of memory, so that most sources don't grow it ([9c9475f](https://github.com/nodejs/amaro/commit/9c9475f566d7fb6db9c23b94bb31d0316d8719e5))
+
+
+### Miscellaneous
+
+* add tests for node 26 ([9a153f3](https://github.com/nodejs/amaro/commit/9a153f393abee48eefd4f6380b9b46b6d5a72341))
+* allow the foldhash Zlib license ([a3da304](https://github.com/nodejs/amaro/commit/a3da304a8a1fcce539ac3a8106613c2cec87b8e4))
+* **deps:** bump actions/setup-node from 7.1.0 to 7.2.0 ([ed9b29e](https://github.com/nodejs/amaro/commit/ed9b29ed91b523aa36a35e166c33713d31c1a574))
+* **deps:** bump biomejs/setup-biome from 2.7.1 to 2.8.0 ([60473c1](https://github.com/nodejs/amaro/commit/60473c1a6be437c24dbd6753d5b5a136720cd57a))
+* **deps:** bump github/codeql-action/upload-sarif ([2e4d486](https://github.com/nodejs/amaro/commit/2e4d486b6a32beded81546e8e2d5bd46deb480bd))
+* **deps:** bump ossf/scorecard-action from 2.5.0 to 2.6.0 ([a6dfce9](https://github.com/nodejs/amaro/commit/a6dfce9b39a01dad74e5c0e6a173db642282958b))
+* **deps:** bump step-security/harden-runner from 2.22.2 to 2.23.0 ([4809ec8](https://github.com/nodejs/amaro/commit/4809ec8358d952c388d6bc0243f0396b9948f9a5))
+* **deps:** bump step-security/harden-runner from 2.23.0 to 2.24.0 ([5b0a950](https://github.com/nodejs/amaro/commit/5b0a950da097274a5181f859a43e8a6df08c9f37))
+* **deps:** bump the rust-dependencies group across 1 directory with 2 updates ([e602225](https://github.com/nodejs/amaro/commit/e6022251ca766aa8a2702499b532483310050e3b))
+* **deps:** bump the swc group in /crates/amaro with 2 updates ([f0b3ae5](https://github.com/nodejs/amaro/commit/f0b3ae530eafa6fe99910a86bf1a6a3b381355f4))
+* **deps:** update serde_json to 1.0.157 ([52b09f4](https://github.com/nodejs/amaro/commit/52b09f4ed867d24c443250f6feda050876e57bd1))
+* **deps:** update SWC Next to 0.5.0 ([2449282](https://github.com/nodejs/amaro/commit/2449282e5096749a0c388bcd8043d47707898236))
+* **deps:** update SWC Next to 0.6.0 ([9d41cbb](https://github.com/nodejs/amaro/commit/9d41cbb8b83f40c2c8c66f56ccec9fdbaaabb21a))
+* **deps:** update SWC Next to 0.6.1 ([49394cf](https://github.com/nodejs/amaro/commit/49394cff65a07aa803f043bdefd474750297a8ad))
+* **deps:** update SWC Next to 0.9.1 ([7592e1a](https://github.com/nodejs/amaro/commit/7592e1a70fece2c7f350b800f77718995e666074))
+* **deps:** update url to 2.5.9 ([2334eca](https://github.com/nodejs/amaro/commit/2334eca50a720160b592597f7b4481390e58ecc6))
+* **deps:** use published SWC Next crates ([acd69ae](https://github.com/nodejs/amaro/commit/acd69aeb7f2c1c5f127bb126050dab351cf7a1d4))
+
 ## [1.3.0](https://github.com/nodejs/amaro/compare/v1.2.2...v1.3.0) (2026-10-27)
 
 
