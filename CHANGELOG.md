@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.1](https://github.com/nodejs/amaro/compare/v2.0.0...v2.0.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **package:** remove duplicate WASM ([5918c83](https://github.com/nodejs/amaro/commit/5918c83e0a0772c4132c51d28de4756d975641e0))
+
 ## [2.0.0](https://github.com/nodejs/amaro/compare/v1.3.0...v2.0.0) (2026-12-11)
 
 
