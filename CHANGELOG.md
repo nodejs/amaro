@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.2](https://github.com/nodejs/amaro/compare/v2.0.1...v2.0.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* improve isRecoverableError ([4b2dd46](https://github.com/nodejs/amaro/commit/4b2dd464b7b9094bf5ab9c8bbc1155db54c05e48))
+
 ## [2.0.1](https://github.com/nodejs/amaro/compare/v2.0.0...v2.0.1) (2026-12-11)
 
 
