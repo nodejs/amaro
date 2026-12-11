@@ -1,0 +1,86 @@
+[
+    {
+        "source": "foo(",
+        "expected": true
+    },
+    {
+        "source": "f(f(1,",
+        "expected": true
+    },
+    {
+        "source": "[1,",
+        "expected": true
+    },
+    {
+        "source": "x = [",
+        "expected": true
+    },
+    {
+        "source": "x = 1 +",
+        "expected": true
+    },
+    {
+        "source": "x = 1 +\n",
+        "expected": true
+    },
+    {
+        "source": "x = 1 + // comment",
+        "expected": true
+    },
+    {
+        "source": "a =>",
+        "expected": true
+    },
+    {
+        "source": "{ a: ",
+        "expected": true
+    },
+    {
+        "source": "`io.js ${",
+        "expected": true
+    },
+    {
+        "source": "a = `x ${ 1 +",
+        "expected": true
+    },
+    {
+        "source": "let x =",
+        "expected": true
+    },
+    {
+        "source": "if (a)",
+        "expected": true
+    },
+    {
+        "source": "a ? b :",
+        "expected": true
+    },
+    {
+        "source": "await new Promise((resolve) => {",
+        "expected": true
+    },
+    {
+        "source": "x = )",
+        "expected": false
+    },
+    {
+        "source": "foo(]",
+        "expected": false
+    },
+    {
+        "source": "x = 1 +;",
+        "expected": false
+    },
+    {
+        "source": "...",
+        "expected": false
+    },
+    {
+        "source": "[1 2",
+        "expected": false
+    },
+    {
+        "source": "x = 0x",
+        "expected": false
+    }
+]

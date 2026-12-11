@@ -903,8 +903,13 @@ fn is_recoverable_parse_error(code: &str, error: &ParseError) -> bool {
         }
         SyntaxError::UnterminatedStrLit => has_trailing_line_continuation(code),
         SyntaxError::Expected(_, got) | SyntaxError::Unexpected { got, .. } => got == "<eof>",
+        SyntaxError::TS1109 => is_at_end_of_input(code, error.span()),
         _ => false,
     }
+}
+
+fn is_at_end_of_input(code: &str, span: Span) -> bool {
+    span_range(span).is_some_and(|(start, _)| start >= code.len())
 }
 
 fn has_trailing_line_continuation(code: &str) -> bool {
@@ -1368,6 +1373,9 @@ mod tests {
         assert!(is_recoverable_error("`template".into()));
         assert!(is_recoverable_error("/* comment".into()));
         assert!(is_recoverable_error("\"continued\\\n".into()));
+        assert!(is_recoverable_error("foo(".into()));
+        assert!(is_recoverable_error("x = 1 +".into()));
+        assert!(!is_recoverable_error("x = )".into()));
         assert!(!is_recoverable_error("const x: number = 1".into()));
         assert!(!is_recoverable_error("{ value: 1 }".into()));
         assert!(!is_recoverable_error("{}".into()));
