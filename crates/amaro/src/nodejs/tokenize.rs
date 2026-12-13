@@ -99,12 +99,14 @@ pub fn tokenize(code: &str) -> Vec<Token> {
     tokens.sort_unstable_by_key(|token| (token.start, token.end));
     tokens.dedup_by_key(|token| (token.start, token.end));
 
-    let mut position = SourcePosition::new(code);
-    for token in &mut tokens {
-        position.advance_to(token.start);
-        token.start = position.offset;
-        position.advance_to(token.end);
-        token.end = position.offset;
+    if !code.is_ascii() {
+        let mut position = SourcePosition::new(code);
+        for token in &mut tokens {
+            position.advance_to(token.start);
+            token.start = position.offset;
+            position.advance_to(token.end);
+            token.end = position.offset;
+        }
     }
     tokens
 }
